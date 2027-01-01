@@ -4,13 +4,25 @@ A pearl dragon you can steer: walk, gallop, fly, roar, and smash stones and tree
 
 ![The pearl dragon](images/dragon.png)
 
-## Play it on an Android phone
+## Download and play (Android)
 
-1. Download [app/PearlDragon_Phone_v31.apk](app/PearlDragon_Phone_v31.apk) (67 MB) on the phone.
-2. Open it and allow installs from that app if the phone asks. Play Protect may warn, because the app is signed for testing and is not from a store.
+### [Download Pearl Dragon for Android (APK, 67 MB)](https://github.com/AvanirOmitsumete/Dragon-Project/raw/main/app/PearlDragon_Phone_v31.apk)
+
+**Free to play:** no account, no ads, no payments.
+
+| Spec | |
+|---|---|
+| System | Android 8.0 or newer |
+| Processor | 64-bit ARM (arm64-v8a) |
+| Download | 67 MB |
+| Screen | landscape, touch controls |
+| Version | 31 |
+| Tested on | Android 16 emulator with 2 GB of memory; not on a real phone yet |
+| Not for | iPhone, iPad, 32-bit phones |
+
+1. Open this page on the phone and tap the download link above.
+2. Open the downloaded file and allow installs from that app if the phone asks. Play Protect may warn, because the app is signed for testing and is not from a store.
 3. Open **Pearl Dragon** and hold the phone sideways.
-
-It needs a 64-bit phone with Android 8 or newer.
 
 ![Start screen on the phone](images/phone_start.png)
 
@@ -114,4 +126,4 @@ To start a new creature, the [Blender-X-Unity-Skill](https://github.com/AvanirOm
 
 ## License
 
-The code in `source/` is under the [MIT License](LICENSE): you may use, change and share it, also in paid projects, if you keep the copyright notice. The license does not cover the pictures in `images/`, or the dragon model and skin inside the app.
+The code in `source/` is under the [MIT License](LICENSE): you may use, change and share it, also in paid projects, if you keep the copyright notice. The app is free to download and play. The license does not cover the pictures in `images/`, or the dragon model and skin inside the app.
