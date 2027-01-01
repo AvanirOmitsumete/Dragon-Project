@@ -4,11 +4,13 @@ A pearl dragon you can steer: walk, gallop, fly, roar, and smash stones and tree
 
 ![The pearl dragon](images/dragon.png)
 
-## Download and play (Android)
-
-### [Download Pearl Dragon for Android (APK, 67 MB)](https://github.com/AvanirOmitsumete/Dragon-Project/raw/main/app/PearlDragon_Phone_v31.apk)
+## Download and play
 
 **Free to play:** no account, no ads, no payments.
+
+### Android phone
+
+**[Download Pearl Dragon for Android (APK, 67 MB)](https://github.com/AvanirOmitsumete/Dragon-Project/raw/main/app/PearlDragon_Phone_v31.apk)**
 
 | Spec | |
 |---|---|
@@ -17,7 +19,7 @@ A pearl dragon you can steer: walk, gallop, fly, roar, and smash stones and tree
 | Download | 67 MB |
 | Screen | landscape, touch controls |
 | Version | 31 |
-| Tested on | Android 16 emulator with 2 GB of memory; not on a real phone yet |
+| Tested on | a real Android phone, and an Android 16 emulator with 2 GB of memory |
 | Not for | iPhone, iPad, 32-bit phones |
 
 1. Open this page on the phone and tap the download link above.
@@ -25,6 +27,23 @@ A pearl dragon you can steer: walk, gallop, fly, roar, and smash stones and tree
 3. Open **Pearl Dragon** and hold the phone sideways.
 
 ![Start screen on the phone](images/phone_start.png)
+
+### Windows PC
+
+**[Download Pearl Dragon for Windows (ZIP, 87 MB)](https://github.com/AvanirOmitsumete/Dragon-Project/raw/main/app/PearlDragon_Windows_v30.zip)**
+
+| Spec | |
+|---|---|
+| System | Windows 10 or 11, 64-bit |
+| Download | 87 MB, 224 MB unpacked |
+| Controls | keyboard and mouse, or a gamepad |
+| Version | 30 (the same dragon and moves as the phone app) |
+| Tested on | Windows 11 with an NVIDIA RTX 3050 Laptop graphics card and 8 GB of memory |
+
+1. Right-click the downloaded ZIP and choose **Extract All**. The game does not start from inside the ZIP.
+2. Open the `PearlDragon` folder and double-click **PearlDragon.exe**. Keep all the files together.
+3. Windows may show "Windows protected your PC", because the game is not signed by a known publisher. **More info** then **Run anyway** starts it.
+4. Press Esc to quit.
 
 ## Controls
 
@@ -73,7 +92,7 @@ The dragon has about 134,000 triangles, 200 bones and 18 moves. The game's sound
 ## Files
 
 ```
-app/                     the Android app
+app/                     the Android app and the Windows game
 images/                  pictures for this page
 source/make.sh           runs every step; the comment at the top lists them
 source/*.py              Blender scripts
@@ -93,7 +112,7 @@ source/unity/Editor/     sets up the dragon when it is added to a Unity project
 source/unity/Game/       builds the meadow, the Windows game and the Android app; self-test
 ```
 
-**Not included:** the finished dragon model, its skin pictures and the reference art. This means the game cannot be rebuilt from this repository alone. You can play the app, read and change the code, and use it with your own creature.
+**Not included:** the finished dragon model, its skin pictures and the reference art. This means the game cannot be rebuilt from this repository alone. You can play the app and the Windows game, read and change the code, and use it with your own creature.
 
 ## Change it or use it with your own creature
 
@@ -121,9 +140,8 @@ To start a new creature, the [Blender-X-Unity-Skill](https://github.com/AvanirOm
 ## Tested
 
 - **Windows:** the game passed its self-test (moves, attacks, sounds, touch buttons).
-- **Android emulator:** walk, gallop, roar, scratch, breath, take-off and very fast flight work by touch.
-- **Not tested yet:** a real phone. Sound, landing and breaking things have not been tried in the phone app.
+- **Android:** played on a real phone. On an emulator, walk, gallop, roar, scratch, breath, take-off and very fast flight work by touch.
 
 ## License
 
-The code in `source/` is under the [MIT License](LICENSE): you may use, change and share it, also in paid projects, if you keep the copyright notice. The app is free to download and play. The license does not cover the pictures in `images/`, or the dragon model and skin inside the app.
+The code in `source/` is under the [MIT License](LICENSE): you may use, change and share it, also in paid projects, if you keep the copyright notice. The app and the Windows game are free to download and play. The license does not cover the pictures in `images/`, or the dragon model and skin inside the app and the Windows game.
