@@ -111,3 +111,7 @@ To start a new creature, the [Blender-X-Unity-Skill](https://github.com/AvanirOm
 - **Windows:** the game passed its self-test (moves, attacks, sounds, touch buttons).
 - **Android emulator:** walk, gallop, roar, scratch, breath, take-off and very fast flight work by touch.
 - **Not tested yet:** a real phone. Sound, landing and breaking things have not been tried in the phone app.
+
+## License
+
+The code in `source/` is under the [MIT License](LICENSE): you may use, change and share it, also in paid projects, if you keep the copyright notice. The license does not cover the pictures in `images/`, or the dragon model and skin inside the app.
