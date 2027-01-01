@@ -1,0 +1,11 @@
+"""Foot close-ups, same six views as refs/feet.jpg. args: out"""
+import bpy, sys, math, numpy as np; from mathutils import Vector as V
+out = sys.argv[-1]; sc = bpy.context.scene; rig = bpy.data.objects["PearlDragonRig"]; rig.data.pose_position = "REST"
+w = bpy.data.worlds.new("n"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.62, .64, .67, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .8
+c = bpy.data.objects.new("lc", bpy.data.cameras.new("lc")); sc.collection.objects.link(c); sc.camera = c; c.data.type = "ORTHO"; c.data.ortho_scale = .78; s = bpy.data.objects.new("ls", bpy.data.lights.new("ls", "SUN")); sc.collection.objects.link(s); s.data.energy = 1.6; s.data.angle = .3
+sc.view_settings.view_transform = "Standard"; sc.render.engine = "CYCLES"; q = bpy.context.preferences.addons["cycles"].preferences; q.compute_device_type = "OPTIX"; q.get_devices()
+for x in q.devices: x.use = x.type == "OPTIX"
+sc.cycles.device = "GPU"; sc.cycles.samples = 16; sc.cycles.use_denoising = True; sc.render.resolution_x = 700; sc.render.resolution_y = 590; sc.render.image_settings.file_format = "PNG"; T = []; B = rig.data.bones; at = V((.275, -1.72, .13)) if "ffoot.L" in B else B["htoes.L"].head_local * 1.      # a two-legged body has only hind feet
+for az, el in [(180 - 180, -88), (90, 4), (62, 14), (0, 38), (38, 30), (-90 + 180 + 60, 6)]:
+    a, e = math.radians(az), math.radians(el); d = V((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))); t = at; c.location = t + d * (.55 if el > -80 else 3); c.data.clip_start = .01; c.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); s.rotation_euler = (-(d + V((0, -.4, 1.0 if el > -80 else 0)))).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = out + "_v.png"; bpy.ops.render.render(write_still=True); i = bpy.data.images.load(out + "_v.png", check_existing=False); p = np.empty(700 * 590 * 4, "f"); i.pixels.foreach_get(p); T.append(p.reshape(590, 700, 4))
+A = np.concatenate((np.concatenate(T[:3], 1), np.concatenate(T[3:], 1))); I = bpy.data.images.new("s", A.shape[1], A.shape[0]); I.pixels.foreach_set(A.ravel()); I.filepath_raw = out + ".png"; I.file_format = "PNG"; I.save()

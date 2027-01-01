@@ -1,0 +1,15 @@
+"""Draws the strand pictures for the hair cards: hair_color.png (colour + see-through) and hair_normal.png, 8 locks side by side, roots at the top. args: folder"""
+import bpy, sys, math, numpy as np; D = sys.argv[-1] + "/"; W, H, N = 2048, 1024, 8; cw = W // N; rs = np.random.RandomState(7); t = (np.arange(H) + .5) / H
+st = lambda x, a, b: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
+KEY = np.array([(0., .84, .82, .83), (.10, .92, .905, .90), (.30, .965, .957, .945), (.62, .975, .962, .942), (1., .975, .945, .90)]); base = np.stack([np.interp(t, KEY[:, 0], KEY[:, i]) for i in (1, 2, 3)], 1); TINT = [(1, 1, 1)] * 6 + [(.95, .97, 1.03), (.97, .98, 1.04), (1.02, .98, .92), (1.02, .97, .89), (.94, 1.0, 1.02), (1.01, .97, .95)]
+C = np.repeat(base[:, None], W, 1).astype("f"); A = np.zeros((H, W), "f"); X = np.zeros((H, W), "f"); rows = np.arange(H)[:, None]
+for c, (n, tips, wide, big) in enumerate([(190, 1, .47, 2.5), (180, 1, .47, 2.5), (165, 1, .46, 2.5), (150, 2, .46, 2.4), (105, 1, .44, 2.3), (80, 2, .44, 2.2), (20, 5, .40, 1.45), (11, 5, .36, 1.4)]):
+    T = np.linspace(-.17, .17, tips) + rs.uniform(-.05, .05, tips)
+    for j in range(n):
+        g = rs.randint(tips); u0 = rs.uniform(-wide, wide); e = 1 - abs(rs.normal(0, .15)) if n > 30 else rs.uniform(.6, 1.); e = max(e, .30); s = t / e; pull = st(t, .05, 1.05) ** rs.uniform(.9, 1.5); x = u0 + (T[g] + rs.normal(0, .035 if n < 30 else .016) - u0) * pull + (.020 if n < 30 else .010) * np.sin(2 * math.pi * (rs.uniform(.5, 1.6) * t + rs.rand())) * st(t, 0, .4) + .006 * np.sin(2 * math.pi * (rs.uniform(3, 6) * t + rs.rand())); x = (c + .5 + np.clip(x, -.475, .475)) * cw
+        hw = big * rs.uniform(.65, 1.25) * np.clip(1 - np.clip(s, 0, 1) ** 5, 0, 1) ** .7 * (1 - .35 * t); i = np.floor(x).astype(int)[:, None] + np.arange(-7, 8)[None]; dx = i + .5 - x[:, None]; ok = (i >= c * cw + 2) & (i < (c + 1) * cw - 2); i = np.clip(i, 0, W - 1); cov = np.clip(hw[:, None] + .5 - np.abs(dx), 0, 1) * ok * (s < 1)[:, None]
+        sh = (1 - .15 * np.clip(1 - (np.abs(dx) - hw[:, None]) / 3.2, 0, 1) * ok * (s < 1)[:, None])[..., None]; col = base * np.array(TINT[rs.randint(len(TINT))]) * (1 + rs.normal(0, .07)) * (1 + .035 * np.sin(2 * math.pi * (rs.uniform(2, 5) * t + rs.rand())))[:, None]
+        C[rows, i] = C[rows, i] * sh * (1 - cov[..., None]) + col[:, None] * cov[..., None]; A[rows, i] = np.maximum(A[rows, i], cov); X[rows, i] = X[rows, i] * (1 - cov) + np.clip(dx / (hw[:, None] + .4), -1, 1) * cov
+C = np.clip(C, 0, 1); nx = X * .72; nrm = np.stack((nx * .5 + .5, np.full_like(nx, .5), np.sqrt(1 - nx ** 2) * .5 + .5), -1)
+def save(name, rgb, a, cs): I = bpy.data.images.new(name, W, H, alpha=a is not None); I.colorspace_settings.name = cs; I.alpha_mode = "STRAIGHT"; I.pixels.foreach_set(np.concatenate((rgb, np.ones((H, W, 1)) if a is None else a[..., None]), -1)[::-1].astype("f").ravel()); I.filepath_raw = D + name; I.file_format = "PNG"; I.save()
+save("hair_color.png", C, A, "sRGB"); save("hair_normal.png", nrm, None, "Non-Color"); print("TEX hair: covered", [round(float(A[:, k * cw:(k + 1) * cw].mean()), 2) for k in range(N)])

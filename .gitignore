@@ -1,0 +1,15 @@
+__pycache__/
+*.blend1
+# reference art, the model and its skin stay private
+source/refs/*
+!source/refs/README.txt
+*.blend
+*.glb
+*.fbx
+*.npz
+source/**/*.png
+source/**/*.jpg
+source/out/
+source/package/
+source/Game/
+source/UnityTest/

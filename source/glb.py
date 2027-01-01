@@ -1,0 +1,15 @@
+"""The game file, PearlDragon.glb: body, skeleton, moves, pictures and the rainbow layer. Run on rig.blend; -- folder"""
+import bpy, sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+D = sys.argv[-1] + "/"; bpy.data.objects["PearlDragonRig"].animation_data.action = bpy.data.actions["Idle"]; bpy.context.scene.frame_set(1)
+# games get hair with a hard edge: 1 - (alpha < .35), the pattern the exporter saves as a cut-out. Soft see-through cards would draw in the wrong order
+nt = bpy.data.materials["PearlHair"].node_tree; b = nt.nodes["Principled BSDF"]; a = b.inputs["Alpha"].links[0].from_socket; lt, su = nt.nodes.new("ShaderNodeMath"), nt.nodes.new("ShaderNodeMath"); lt.operation, su.operation = "LESS_THAN", "SUBTRACT"; lt.inputs[1].default_value, su.inputs[0].default_value = .35, 1; nt.links.new(a, lt.inputs[0]); nt.links.new(lt.outputs[0], su.inputs[1]); nt.links.new(su.outputs[0], b.inputs["Alpha"])
+nt.links.new(b.inputs["Base Color"].links[0].from_socket, b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .22      # games have no light shining through hair, so strands facing away went black. shortcut: the hair is faintly lit at night too, lower this for dark scenes
+# most engines ignore the film layer, so its tint, seen from the front, is painted into the colours of the game file: every scale keeps its own pastel; less metal, which goes grey without a bright sky
+import numpy as np, pearl
+pt = bpy.data.materials["PearlDragon"].node_tree; pb = pt.nodes["Principled BSDF"]; node = pb.inputs["Base Color"].links[0].from_node; film = next(n.image for n in pt.nodes if n.type == "TEX_IMAGE" and n.image.name.startswith("film")); px = lambda i: (lambda p: (i.pixels.foreach_get(p), p.reshape(-1, 4))[1])(np.empty(i.size[0] * i.size[1] * 4, "f"))
+C, F = px(node.image), px(film); assert len(C) == len(F); wave = np.cos(2 * np.pi * 2 * pearl.IOR * .95 * F[:, 1:2] * 400 / np.array(pearl.WAVES, "f")); wave -= wave.mean(1, keepdims=True); on = F[:, :1]; C[:, :3] = np.clip(C[:, :3] ** (1 - .45 * on) * (1 + .26 * on * wave) ** (1 / 2.2), 0, 1)
+g = bpy.data.images.new("color_game", *node.image.size, alpha=False); g.colorspace_settings.name = "sRGB"; g.pixels.foreach_set(C.ravel()); g.filepath_raw = D + "color_game.png"; g.file_format = "PNG"; g.save(); node.image = g
+l = pb.inputs["Metallic"].links[0]; k = pt.nodes.new("ShaderNodeMath"); k.operation = "MULTIPLY"; k.inputs[1].default_value = .35; pt.links.new(l.from_socket, k.inputs[0]); pt.links.new(k.outputs[0], pb.inputs["Metallic"])
+bpy.ops.object.select_all(action="DESELECT"); [bpy.data.objects[n].select_set(True) for n in ("PearlDragonRig", "PearlDragon")]
+bpy.ops.export_scene.gltf(filepath=D + "PearlDragon.glb", export_format="GLB", use_selection=True, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_image_format="JPEG", export_image_quality=92, export_influence_nb=4, export_def_bones=False, export_yup=True)
+print("GLB written", flush=True)
